@@ -273,7 +273,10 @@ const NODES = [
           desc:'Outil d\'Infrastructure as Code pour provisionner et gérer l\'infrastructure cloud auprès de plusieurs fournisseurs. Turbonomic recommande des changements d\'infrastructure via des plans Terraform générés automatiquement.',
           value:'Réduit le temps de déploiement de l\'infrastructure de 80 %, garantit la cohérence et permet le contrôle de version de l\'infrastructure sur AWS, Azure, GCP et IBM Cloud.',
           differentiators:['Support multi-cloud natif','Syntaxe déclarative HCL','Large écosystème de providers','Capacités de gestion d\'état'],
-          competitors:['AWS CloudFormation','Azure Resource Manager','Pulumi','Ansible']
+          competitors:['AWS CloudFormation','Azure Resource Manager','Pulumi','Ansible'],
+          seismic:[
+            { label:'Quick Reference Guide — HashiCorp Terraform', url:'https://ibm.seismic.com/apps/doccenter/861ea1fd-99e0-44d7-9135-85412e5c28d1/doc/%25252Fdd3359e5f7-a856-a91b-7688-41024b2ac637%25252FdfNTY4NmVhOWItY2RkNS04ZWY3LTZkNzItZTQwZjczMWUyMjk1%25252CPT0%25253D%25252CQXV0b21hdGlvbiBQbGF0Zm9ybQ%25253D%25253D%25252FdfNDRmODBlMzMtY2ViMC0zMDI1LTVhNDEtNzg2OTg4MWVmZDBl%25252COthers%25252FdfOTRiYmU4NTQtNWY4NC03Y2QyLWZjYWUtOGIxYmFmZjkyZThk%25252CPT0%25253D%25252CUXVpY2sgcmVmZXJlbmNlIGd1aWRl%25252Flf18098082-f915-4832-a971-a3c865f6c3b1//?mode=view&searchId=f897b24c-b569-4b90-b2f5-ed90f1e1a21c' }
+          ]
         }
       ],
       edges:[
@@ -873,6 +876,13 @@ function renderSidebar(id) {
       const qHtml = subData.questions ? `
         <p class="sb-section-label">Questions de découverte</p>
         <div class="sb-questions">${subData.questions.map(q=>`<div class="sb-question-item"><span class="sb-q-icon">?</span><span>${esc(q)}</span></div>`).join('')}</div>` : '';
+      const subSeismicHtml = subData.seismic ? `
+        <p class="sb-section-label">Seismic PTEG</p>
+        <div class="sb-seismic-list">${subData.seismic.map(s=>`
+          <a class="sb-seismic-link" href="${s.url}" target="_blank" rel="noopener">
+            <span class="sb-seismic-icon">⟶</span>
+            <span>${esc(s.label)}</span>
+          </a>`).join('')}</div>` : '';
       inner.innerHTML = `
         <p class="sb-eyebrow">Module add-on</p>
         <p class="sb-name">${esc(subData.label)}</p>
@@ -881,7 +891,7 @@ function renderSidebar(id) {
         <p class="sb-desc">${esc(subData.desc)}</p>
         <p class="sb-section-label">Valeur client</p>
         <div class="sb-value">${esc(subData.value)}</div>
-        ${diffHtml}${compHtml}${qHtml}`;
+        ${subSeismicHtml}${diffHtml}${compHtml}${qHtml}`;
       return;
     }
   }
