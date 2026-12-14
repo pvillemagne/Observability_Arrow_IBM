@@ -122,6 +122,10 @@
   .sb-diff-item { font-size: 11px; color: var(--cds-text-secondary); padding-left: 10px; border-left: 2px solid var(--cds-border-subtle-02); }
   .sb-competitor-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .sb-competitor-chip { font-size: 10px; padding: 2px 6px; background: var(--cds-layer-01); border: 1px solid var(--cds-border-subtle-01); color: var(--cds-text-secondary); }
+  .sb-seismic-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .sb-seismic-link { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--cds-layer-01); border: 1px solid #0f62fe; color: #78a9ff; font-size: 12px; font-weight: 500; text-decoration: none; transition: background 0.15s, color 0.15s; }
+  .sb-seismic-link:hover { background: #0f62fe; color: #fff; }
+  .sb-seismic-icon { font-size: 14px; flex-shrink: 0; }
 
   .conn-line { stroke-width: 2.5; fill: none; opacity: 0.95; transition: opacity 0.18s, stroke-width 0.15s; }
   .conn-line.active { opacity: 1; stroke-width: 4; }
@@ -423,7 +427,10 @@ const NODES = [
     desc:'IBM Instana est la plateforme APM avec granularité d\'1 seconde et découverte automatique. Les métriques Instana pilotent directement les décisions d\'optimisation de Turbonomic, créant une boucle d\'optimisation continue.',
     value:'Instana détecte les problèmes de performance en temps réel, Turbonomic y répond automatiquement en réallouant les ressources — réduisant le MTTR de 90 %.',
     questions:['Avez-vous des applications en microservices ou conteneurisées ?','Cherchez-vous à corréler problèmes applicatifs et ressources IT ?','Souhaitez-vous une remédiation automatique ?'],
-    products:['IBM Instana','IBM Turbonomic ARM']
+    products:['IBM Instana','IBM Turbonomic ARM'],
+    seismic:[
+      { label:'Quick Reference Guide — IBM Instana', url:'https://ibm.seismic.com/apps/doccenter/861ea1fd-99e0-44d7-9135-85412e5c28d1/doc/%25252Fdd3359e5f7-a856-a91b-7688-41024b2ac637%25252FdfNTY4NmVhOWItY2RkNS04ZWY3LTZkNzItZTQwZjczMWUyMjk1%25252CPT0%25253D%25252CQXV0b21hdGlvbiBQbGF0Zm9ybQ%25253D%25253D%25252FdfNDRmODBlMzMtY2ViMC0zMDI1LTVhNDEtNzg2OTg4MWVmZDBl%25252COthers%25252FdfOTRiYmU4NTQtNWY4NC03Y2QyLWZjYWUtOGIxYmFmZjkyZThk%25252CPT0%25253D%25252CUXVpY2sgcmVmZXJlbmNlIGd1aWRl%25252Flffc78dc72-d3a4-4c50-8435-f04f6fd8b945//?mode=view&searchId=88d666cb-69f7-4ecb-a0d5-a95f86f766c4&anchorId=a3382694-0346-418b-b8f4-0301cf3c92f4' }
+    ]
   }
 ];
 
@@ -888,6 +895,13 @@ function renderSidebar(id) {
   const qHtml = data.questions ? `
     <p class="sb-section-label">Questions de découverte</p>
     <div class="sb-questions">${data.questions.map(q=>`<div class="sb-question-item"><span class="sb-q-icon">?</span><span>${esc(q)}</span></div>`).join('')}</div>` : '';
+  const seismicHtml = data.seismic ? `
+    <p class="sb-section-label">Seismic PTEG</p>
+    <div class="sb-seismic-list">${data.seismic.map(s=>`
+      <a class="sb-seismic-link" href="${s.url}" target="_blank" rel="noopener">
+        <span class="sb-seismic-icon">⟶</span>
+        <span>${esc(s.label)}</span>
+      </a>`).join('')}</div>` : '';
   const isHub = id === 'hub';
   inner.innerHTML = `
     <p class="sb-eyebrow">${isHub ? 'Hub central' : 'Domaine satellite'}</p>
@@ -897,7 +911,7 @@ function renderSidebar(id) {
     <p class="sb-desc">${esc(data.desc)}</p>
     <p class="sb-section-label">Valeur client</p>
     <div class="sb-value">${esc(data.value)}</div>
-    ${subgraphHtml}${productsHtml}${qHtml}`;
+    ${seismicHtml}${subgraphHtml}${productsHtml}${qHtml}`;
 }
 
 document.getElementById('themeBtn').addEventListener('click', () => {
