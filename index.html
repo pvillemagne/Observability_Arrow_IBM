@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; frame-ancestors 'none'">
+<title>Automation : Superviser votre SI avec IBM / Observabilité</title>
+<style>
+  @font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/IBMPlexSans-400.woff2') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('./fonts/IBMPlexSans-500.woff2') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/IBMPlexSans-600.woff2') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url('./fonts/IBMPlexSans-700.woff2') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/IBMPlexMono-400.woff2') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('./fonts/IBMPlexMono-500.woff2') format('woff2'); }
+
+  :root {
+    --cds-background: #f0eeff;
+    --cds-layer-01: #e8e0ff;
+    --cds-border-subtle-01: #c5b8f5;
+    --cds-border-subtle-02: #a78bfa;
+    --cds-text-primary: #1a0533;
+    --cds-text-secondary: #3b1a6e;
+    --cds-text-helper: #5b3a9e;
+    --cds-background-hover: #ddd0ff;
+    --cds-interactive: #4f00e8;
+    --font-sans: 'IBM Plex Sans', 'Helvetica Neue', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, monospace;
+    --relay-bg: #5a00d6;
+    --conn-line: #5a00d6;
+    --conn-line-active: #0043ce;
+    --satellite-border: #8b5cf6;
+    --satellite-border-active: #5a00d6;
+  }
+  [data-theme="dark"] {
+    --cds-background: #1a1d2e;
+    --cds-layer-01: #21253a;
+    --cds-border-subtle-01: #2e3350;
+    --cds-border-subtle-02: #404878;
+    --cds-text-primary: #e8eaf6;
+    --cds-text-secondary: #9fa8da;
+    --cds-text-helper: #616fa0;
+    --cds-background-hover: #272b42;
+    --relay-bg: #7c4dff;
+    --conn-line: #7c4dff;
+    --conn-line-active: #40c4ff;
+    --satellite-border: #3d4575;
+    --satellite-border-active: #7c4dff;
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--cds-text-primary); background: var(--cds-background); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  .shell-bar { height: 48px; background: #161616; color: #fff; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .shell-brand { display: inline-flex; align-items: center; }
+  .shell-wordmark { font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: #fff; }
+  .shell-divider { display: inline-block; width: 1px; height: 16px; background: #393939; margin: 0 12px; }
+  .shell-product { font-family: var(--font-sans); font-size: 14px; font-weight: 400; color: #c6c6c6; }
+  .shell-meta { display: flex; align-items: center; }
+  .shell-year { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #8d8d8d; padding: 0 16px; }
+  .shell-year strong { color: #c6c6c6; }
+  .theme-btn { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; color: #c6c6c6; cursor: pointer; font-size: 18px; transition: background-color 0.11s; }
+  .theme-btn:hover { background: #353535; color: #fff; }
+  .icon-glyph { display: inline-block; transition: transform 0.2s ease; }
+  [data-theme="dark"] .icon-glyph { transform: rotate(180deg); }
+  .sub-bar { height: 40px; background: var(--cds-background); border-bottom: 1px solid var(--cds-border-subtle-01); display: flex; align-items: center; padding: 0 16px; gap: 12px; flex-shrink: 0; }
+  .sub-bar-title { font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-secondary); }
+  .sub-bar-sep { flex: 1; }
+  .sub-bar-hint { font-family: var(--font-mono); font-size: 11px; color: var(--cds-text-helper); text-transform: uppercase; letter-spacing: 0.06em; }
+  #main { display: flex; flex: 1; overflow: hidden; }
+  #map-area { position: relative; flex: 1; overflow: hidden; background: var(--cds-background); }
+  #map-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  #sidebar { width: 320px; flex-shrink: 0; border-left: 1px solid var(--cds-border-subtle-01); background: var(--cds-layer-01); display: flex; flex-direction: column; overflow: hidden; }
+  #sidebar-header { height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--cds-border-subtle-01); flex-shrink: 0; }
+  .sidebar-title { font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-secondary); }
+  #close-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--cds-border-subtle-02); color: var(--cds-text-secondary); font-size: 18px; cursor: pointer; }
+  #close-btn:hover { background: var(--cds-background-hover); }
+  #sidebar-inner { flex: 1; overflow-y: auto; padding: 20px 16px; }
+  #sidebar-inner::-webkit-scrollbar { width: 6px; }
+  #sidebar-inner::-webkit-scrollbar-thumb { background: var(--cds-border-subtle-02); }
+  .sb-eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-secondary); margin-bottom: 8px; }
+  .sb-name { font-size: 20px; font-weight: 400; line-height: 1.25; color: var(--cds-text-primary); margin-bottom: 4px; }
+  .sb-subtitle { font-size: 13px; color: var(--cds-text-secondary); margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--cds-border-subtle-01); }
+  .sb-sep { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--cds-border-subtle-01); }
+  .sb-section-label { font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-secondary); margin-bottom: 8px; margin-top: 20px; }
+  .sb-section-label:first-of-type { margin-top: 0; }
+  .sb-desc { font-size: 13px; line-height: 1.5; color: var(--cds-text-secondary); margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--cds-border-subtle-01); }
+  .sb-value { font-size: 13px; line-height: 1.5; color: var(--cds-text-primary); background: var(--cds-background); padding: 12px; border-left: 3px solid var(--cds-interactive); margin-bottom: 16px; }
+  .sb-products-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .sb-product-chip { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--cds-background); border: 1px solid var(--cds-border-subtle-01); font-size: 13px; font-weight: 500; color: var(--cds-text-primary); }
+  .chip-dot { width: 8px; height: 8px; background: var(--relay-bg); flex-shrink: 0; }
+  .sb-questions { display: flex; flex-direction: column; gap: 6px; }
+  .sb-question-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; background: var(--cds-background); border: 1px solid var(--cds-border-subtle-01); font-size: 12px; line-height: 1.4; color: var(--cds-text-primary); }
+  .sb-q-icon { flex-shrink: 0; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; background: var(--cds-interactive); color: #fff; font-size: 10px; font-weight: 600; border-radius: 50%; margin-top: 1px; }
+  .sidebar-empty { color: var(--cds-text-secondary); font-size: 13px; line-height: 1.5; padding: 8px 0; }
+  .empty-hint { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-helper); margin-top: 12px; }
+  #footer { border-top: 1px solid var(--cds-border-subtle-01); background: var(--cds-background); padding: 0 16px; height: 32px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-secondary); }
+  #footer strong { color: var(--cds-text-primary); font-weight: 500; margin-right: 4px; }
+  .footer-hint { color: var(--cds-text-helper); }
+
+  /* Sub-nœuds inline */
+  .sub-line { stroke-width: 1; fill: none; opacity: 0.15; stroke-dasharray: 6 4; transition: opacity 0.18s, stroke-width 0.15s; }
+  .sub-line.active { opacity: 1; stroke-width: 2; stroke-dasharray: none; }
+  .sub-node { cursor: pointer; opacity: 0.15; transition: opacity 0.18s; }
+  .sub-node.active { opacity: 1; }
+  .sub-pill { fill: var(--cds-background); stroke: var(--satellite-border); stroke-width: 1.5; transition: stroke 0.15s, fill 0.15s; }
+  .sub-node.active .sub-pill { stroke: var(--satellite-border-active); stroke-width: 2; fill: var(--cds-background-hover); }
+  .sub-node.active.sub-selected .sub-pill { stroke: #0f62fe; stroke-width: 2.5; fill: var(--cds-background-hover); }
+  .sub-node:hover .sub-pill { stroke: var(--satellite-border-active); }
+  .sub-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 600; fill: var(--cds-text-primary); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  .sub-sublabel { font-family: 'IBM Plex Sans', sans-serif; font-size: 9px; font-weight: 400; fill: var(--cds-text-secondary); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  .sub-dep-line { stroke: #8a3ffc; stroke-width: 1.5; fill: none; opacity: 0; stroke-dasharray: 5 3; transition: opacity 0.2s; marker-end: url(#subArrow); }
+  .sub-dep-line.active { opacity: 0.9; }
+  .sub-dep-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 9px; fill: var(--cds-text-secondary); text-anchor: middle; dominant-baseline: middle; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+  .sub-dep-label.active { opacity: 1; }
+  /* Sidebar subgraph card */
+  .sb-subgraph-card { background: var(--cds-background); border: 1px solid #6929c4; padding: 10px; margin-bottom: 12px; }
+  .sb-subgraph-title { font-family: var(--font-mono); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: #6929c4; margin-bottom: 8px; }
+  .sb-subgraph-node { padding: 6px 8px; border-left: 3px solid #6929c4; margin-bottom: 6px; background: var(--cds-layer-01); font-size: 12px; font-weight: 600; color: var(--cds-text-primary); }
+  .sb-subgraph-node.cloudability { border-left-color: #0f62fe; }
+  .sb-subgraph-node-sub { font-size: 11px; font-weight: 400; color: var(--cds-text-secondary); margin-top: 2px; }
+  .sb-diff-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .sb-diff-item { font-size: 11px; color: var(--cds-text-secondary); padding-left: 10px; border-left: 2px solid var(--cds-border-subtle-02); }
+  .sb-competitor-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .sb-competitor-chip { font-size: 10px; padding: 2px 6px; background: var(--cds-layer-01); border: 1px solid var(--cds-border-subtle-01); color: var(--cds-text-secondary); }
+
+  .conn-line { stroke-width: 2.5; fill: none; opacity: 0.95; transition: opacity 0.18s, stroke-width 0.15s; }
+  .conn-line.active { opacity: 1; stroke-width: 4; }
+  .conn-line.dimmed { opacity: 0.08; }
+  .conn-dot { opacity: 1; transition: opacity 0.18s; }
+  .conn-dot.active { opacity: 1; }
+  .conn-dot.dimmed { opacity: 0.06; }
+  .relay-node { cursor: pointer; }
+  .relay-circle { fill: var(--relay-bg); transition: fill 0.15s; }
+  .relay-node:hover .relay-circle, .relay-node.active .relay-circle { fill: #00b4d8; }
+  .relay-node.dimmed { opacity: 0.2; }
+  .sat-node { cursor: pointer; }
+  .sat-node.dimmed { opacity: 0.2; }
+  .sat-pill { rx: 22; fill: var(--cds-layer-01); stroke: var(--satellite-border); stroke-width: 2; transition: stroke 0.15s, fill 0.15s; }
+  .sat-node:hover .sat-pill, .sat-node.active .sat-pill { stroke: var(--satellite-border-active); stroke-width: 2.5; fill: var(--cds-background-hover); }
+  .hub-circle { fill: url(#hubGrad); }
+  .hub-text-main { font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; font-weight: 700; fill: #ffffff; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  .hub-text-sub { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; fill: rgba(255,255,255,1); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  .hub-text-arm { font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 600; fill: rgba(255,255,255,0.9); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  .sat-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 700; fill: var(--cds-text-primary); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  .sat-sublabel { font-family: 'IBM Plex Sans', sans-serif; font-size: 10px; font-weight: 400; fill: var(--cds-text-secondary); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  @keyframes drawLine { from { stroke-dashoffset: var(--ll, 500); } to { stroke-dashoffset: 0; } }
+  .conn-line.anim { animation: drawLine 0.5s ease-out forwards; }
+
+  /* IBM Concert ring */
+  /* band stroke-width controls how far inward the fill extends */
+  .concert-band { fill: none; stroke: #40c4ff; stroke-width: 60; opacity: 0.07; transition: opacity 0.2s; }
+  .concert-band.active { opacity: 0.14; }
+  .concert-ring { fill: none; stroke: #40c4ff; stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.5; cursor: pointer; transition: opacity 0.2s, stroke-width 0.2s; }
+  .concert-ring.active { opacity: 1; stroke-width: 2.5; stroke-dasharray: none; filter: drop-shadow(0 0 14px rgba(64,196,255,0.9)); }
+  .concert-ring:hover { opacity: 0.65; }
+  .concert-arc-text { font-family: 'IBM Plex Sans', sans-serif; font-size: 10px; font-weight: 700; fill: #40c4ff; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.35; transition: opacity 0.2s; pointer-events: none; }
+  .concert-arc-text.active { opacity: 1; }
+  .concert-kw { font-family: 'IBM Plex Sans', sans-serif; font-size: 9px; font-weight: 500; fill: #40c4ff; text-anchor: middle; dominant-baseline: middle; opacity: 0.0; transition: opacity 0.2s; pointer-events: none; }
+  .concert-kw.active { opacity: 0.85; }
+  .concert-hit { fill: transparent; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app" data-theme="dark">
+  <header class="shell-bar">
+    <div class="shell-brand">
+      <span class="shell-wordmark">Arrow ECS France</span>
+      <span class="shell-divider"></span>
+      <span class="shell-product">Automation : Superviser votre SI avec IBM / Observabilité</span>
+    </div>
+    <div class="shell-meta">
+      <span class="shell-year">Focus Produits IBM <strong>2026</strong></span>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer le thème">
+        <span class="icon-glyph" aria-hidden="true">◐</span>
+      </button>
+    </div>
+  </header>
+  <div class="sub-bar">
+    <span class="sub-bar-title">Carte de positionnement produit — Turbonomic ARM</span>
+    <span class="sub-bar-sep"></span>
+    <span class="sub-bar-hint">Cliquez sur un nœud pour explorer</span>
+  </div>
+  <main id="main">
+    <section id="map-area" aria-label="Carte hub-and-spoke Turbonomic">
+      <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="hubGrad" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#b060ff"/>
+            <stop offset="60%" stop-color="#7000e8"/>
+            <stop offset="100%" stop-color="#2d006b"/>
+          </radialGradient>
+        </defs>
+      </svg>
+    </section>
+    <aside id="sidebar" aria-label="Détail du nœud">
+      <div id="sidebar-header">
+        <span class="sidebar-title">Détail</span>
+        <button id="close-btn" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div id="sidebar-inner">
+        <div class="sidebar-empty">
+          <p>Cliquez sur un nœud pour afficher les détails.</p>
+          <p class="empty-hint">Hub central ou nœud satellite</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <footer id="footer">
+    <div><strong>1</strong>Hub &nbsp;·&nbsp; <strong id="stat-nodes"></strong>Domaines</div>
+    <span class="footer-hint">IBM Turbonomic ARM — Application Resource Management</span>
+  </footer>
+</div>
+<script>
+/* DATA */
+const NODES = [
+  { id:'rse_envizi', angle:-90,
+    relay:{ icon:'screen', label:'Reporting ESG' },
+    satellite:{ label:'RSE / CSRD / Envizi', sublabel:null, gauge:true },
+    desc:'IBM Envizi est la suite ESG d\'IBM pour la gestion des performances environnementales, sociales et de gouvernance. Turbonomic optimise les ressources IT en tenant compte des objectifs carbone, alimentant les rapports CSRD/TCFD avec des données de consommation réelles.',
+    value:'Réduit l\'empreinte carbone IT grâce à l\'optimisation des ressources et automatise la collecte de données ESG pour la conformité CSRD.',
+    questions:['Devez-vous reporter vos émissions carbone liées à l\'IT ?','Avez-vous des objectifs de réduction d\'énergie IT ?','Êtes-vous soumis à la réglementation CSRD ou TCFD ?'],
+    products:['IBM Envizi ESG Suite','IBM Turbonomic ARM']
+  },
+  { id:'infra_vmware', angle:-54,
+    relay:{ icon:'chip', label:'Infrastructure' },
+    satellite:{ label:'Infrastructure HW', sublabel:'VMware / Container', gauge:true },
+    desc:'Turbonomic optimise les ressources des environnements VMware vSphere et des clusters Kubernetes/OpenShift. Il prend des décisions automatisées de dimensionnement, placement et provisionnement pour maximiser les performances tout en réduisant les coûts.',
+    value:'Réduit le surprovisionnement des VM de 40 %, optimise automatiquement les clusters Kubernetes et intègre nativement VMware vSphere et OpenShift.',
+    questions:['Utilisez-vous VMware vSphere ou des conteneurs Kubernetes ?','Avez-vous des VM surdimensionnées ?','Cherchez-vous à optimiser vos clusters OpenShift ?'],
+    products:['VMware vSphere','Red Hat OpenShift','IBM Turbonomic ARM']
+  },
+  { id:'alt_vmware', angle:-18,
+    relay:{ icon:'grid', label:'Alt. VMware' },
+    satellite:{ label:'Alternative VMware', sublabel:null, gauge:false },
+    desc:'Face à la migration post-Broadcom, Turbonomic accompagne les organisations qui migrent de VMware vers des alternatives (Nutanix, OpenShift Virt, KVM). Il garantit la continuité de l\'optimisation des ressources quelle que soit la plateforme cible.',
+    value:'Assure une transition fluide vers les alternatives VMware en maintenant l\'optimisation et en réduisant les risques de migration.',
+    questions:['Êtes-vous impacté par l\'acquisition de VMware par Broadcom ?','Cherchez-vous une alternative à VMware vSphere ?','Planifiez-vous une migration de plateforme ?'],
+    products:['Nutanix AHV','Red Hat OpenShift Virtualization','IBM Turbonomic ARM']
+  },
+  { id:'ansible_terraform', angle:18,
+    relay:{ icon:'automation', label:'Automatisation' },
+    satellite:{ label:'Automatisation', sublabel:'Ansible / Terraform', gauge:true },
+    desc:'Turbonomic s\'intègre avec Ansible et Terraform pour transformer ses recommandations d\'optimisation en actions d\'infrastructure automatisées. Les insights Turbonomic pilotent les playbooks Ansible et les plans Terraform pour une remédiation sans intervention humaine.',
+    value:'Ferme la boucle entre observation et remédiation : les recommandations Turbonomic deviennent automatiquement des changements d\'infrastructure.',
+    questions:['Utilisez-vous Ansible ou Terraform ?','Cherchez-vous à automatiser les remédiations ?','Souhaitez-vous transformer vos recommandations en actions automatiques ?','Provisionnez-vous manuellement votre infrastructure cloud ?','Les développeurs passent-ils trop de temps à écrire du code standard ?','Cherchez-vous à standardiser vos déploiements d\'infrastructure ?'],
+    products:['IBM Bob / Ansible','HashiCorp Terraform','IBM Turbonomic ARM'],
+    subgraph:{
+      nodes:[
+        {
+          id:'wca_ansible',
+          label:'Ansible',
+          sublabel:'Automatisation IT',
+          desc:'IBM Bob est le programmeur en binôme IA qui accélère le développement de scripts d\'automatisation Ansible (playbooks, rôles, modules). Il génère, explique et corrige le code d\'automatisation en Python, YAML et Shell — avec des capacités agentiques portant le code de la conception à la production.',
+          value:'Compresse les tâches de développement de semaines en heures. Génère et optimise les playbooks Ansible directement depuis Turbonomic pour fermer la boucle remédiation sans intervention humaine.',
+          differentiators:['SDLC agentique de la conception à la production','Packages Premium pour IBM i, Z et modernisation Java','Analyse des secrets intégrée — sécurité-en-premier','Profondeur dans les langages legacy : RPG, COBOL, PL/SQL'],
+          competitors:['GitHub Copilot','Cursor','Claude Code']
+        },
+        {
+          id:'terraform',
+          label:'HashiCorp Terraform',
+          sublabel:'Infrastructure as Code',
+          desc:'Outil d\'Infrastructure as Code pour provisionner et gérer l\'infrastructure cloud auprès de plusieurs fournisseurs. Turbonomic recommande des changements d\'infrastructure via des plans Terraform générés automatiquement.',
+          value:'Réduit le temps de déploiement de l\'infrastructure de 80 %, garantit la cohérence et permet le contrôle de version de l\'infrastructure sur AWS, Azure, GCP et IBM Cloud.',
+          differentiators:['Support multi-cloud natif','Syntaxe déclarative HCL','Large écosystème de providers','Capacités de gestion d\'état'],
+          competitors:['AWS CloudFormation','Azure Resource Manager','Pulumi','Ansible']
+        }
+      ],
+      edges:[
+        { from:'wca_ansible', to:'terraform', label:'IBM Bob génère le code IaC Terraform' },
+        { from:'turbonomic', to:'wca_ansible', label:'Recommandations → playbooks Ansible' },
+        { from:'turbonomic', to:'terraform', label:'Recommandations → plans Terraform' }
+      ]
+    }
+  },
+  { id:'cloud_optim', angle:54,
+    relay:{ icon:'gauge', label:'Cloud FinOps' },
+    satellite:{ label:'Optimisation Cloud', sublabel:null, gauge:false },
+    desc:'Turbonomic optimise les coûts des environnements multi-cloud (AWS, Azure, GCP, IBM Cloud) en recommandant le bon dimensionnement des instances, les réservations et les économies sur les instances spot.',
+    value:'Réduit les factures cloud de 20 à 40 % grâce au rightsizing continu et aux recommandations de réservation.',
+    questions:['Vos factures cloud augmentent-elles de façon imprévue ?','Avez-vous des ressources cloud surdimensionnées ?','Utilisez-vous plusieurs fournisseurs cloud ?'],
+    products:['AWS','Azure','GCP','IBM Cloud','IBM Turbonomic ARM']
+  },
+  { id:'saas_hybrid', angle:90,
+    relay:{ icon:'qr', label:'Déploiement' },
+    satellite:{ label:'SaaS / Hybrid / On Premise', sublabel:null, gauge:false },
+    desc:'Turbonomic est disponible en mode SaaS, en déploiement hybride ou on-premises. Cette flexibilité permet de l\'adopter quel que soit le modèle d\'infrastructure de l\'organisation.',
+    value:'Flexibilité de déploiement totale : SaaS pour une mise en œuvre rapide, hybride pour les environnements mixtes, on-premises pour la souveraineté.',
+    questions:['Avez-vous des contraintes de déploiement on-premises ?','Cherchez-vous une solution SaaS ?','Avez-vous des exigences de souveraineté des données ?'],
+    products:['IBM Turbonomic SaaS','IBM Turbonomic On-Premises']
+  },
+  { id:'finops_apptio', angle:126,
+    relay:{ icon:'screen2', label:'FinOps' },
+    satellite:{ label:'FinOps / Apptio', sublabel:'Cloudability', gauge:true },
+    desc:'L\'intégration Turbonomic + Apptio / Cloudability crée une couche FinOps complète : Turbonomic fournit les recommandations d\'optimisation en temps réel, Apptio offre la visibilité sur les coûts IT totaux et Cloudability alloue les dépenses cloud par entité métier.',
+    value:'Combinaison puissante pour le FinOps : Turbonomic agit sur les ressources, Apptio mesure les coûts business, Cloudability alloue les dépenses cloud.',
+    questions:['Cherchez-vous à aligner les coûts IT sur la valeur business ?','Avez-vous besoin d\'allouer les coûts cloud aux entités métier ?','Connaissez-vous vos vrais coûts IT par service ou application ?','Avez-vous du mal à justifier les dépenses IT auprès de la direction ?','Vos factures cloud augmentent-elles de façon imprévue ?','Devez-vous optimiser votre budget IT ?'],
+    products:['IBM Apptio','IBM Apptio Cloudability','IBM Turbonomic ARM'],
+    subgraph:{
+      nodes:[
+        {
+          id:'apptio',
+          label:'IBM Apptio',
+          sublabel:'Gestion des dépenses IT',
+          desc:'Plateforme de gestion des dépenses IT pour gérer et optimiser les dépenses et investissements informatiques. Offre une transparence complète des coûts IT via la méthodologie TBM (Technology Business Management).',
+          value:'Transparence complète des coûts IT, décisions basées sur les données, optimisation du portefeuille IT. Plateforme TBM leader du secteur avec modèles de coûts prédéfinis et tableaux de bord pour dirigeants.',
+          differentiators:['Plateforme TBM leader du secteur','Modèles de coûts prédéfinis','Tableaux de bord pour dirigeants','Méthodologie éprouvée'],
+          competitors:['ServiceNow ITBM','Planview','Changepoint','Upland Software']
+        },
+        {
+          id:'cloudability',
+          label:'Apptio Cloudability',
+          sublabel:'Optimisation coûts cloud',
+          desc:'Plateforme de gestion et d\'optimisation des coûts cloud pour les environnements multi-cloud (AWS, Azure, GCP). Fournit allocation, refacturation et prévision des coûts cloud.',
+          value:'Réduit le gaspillage cloud de 30 %, fournit une allocation des coûts et une refacturation, et permet la prévision des coûts cloud avec support multi-cloud natif.',
+          differentiators:['Support multi-cloud natif','Recommandations automatisées','Capacités de refacturation','Intégration avec Apptio TBM'],
+          competitors:['CloudHealth','Flexera','Spot.io','Vantage']
+        }
+      ],
+      edges:[
+        { from:'apptio', to:'cloudability', label:'Visibilité FinOps unifiée' },
+        { from:'turbonomic', to:'apptio', label:'Données d\'optimisation → analyse des coûts' },
+        { from:'turbonomic', to:'cloudability', label:'Actions → recommandations de coût' }
+      ]
+    }
+  },
+  { id:'integration_api', angle:162,
+    relay:{ icon:'settings', label:'Intégration' },
+    satellite:{ label:'Intégration / API /Kafka', sublabel:'/ MQ / webMethods', gauge:true },
+    desc:'Turbonomic s\'intègre via API REST avec les plateformes d\'intégration IBM (API Connect, MQ, Event Automation, webMethods) pour recevoir des signaux métier et adapter l\'allocation des ressources en temps réel.',
+    value:'L\'intégration avec le middleware IBM permet à Turbonomic d\'anticiper les pics de charge et d\'optimiser proactivement les ressources.',
+    questions:['Utilisez-vous IBM MQ, API Connect ou webMethods ?','Cherchez-vous à corréler les événements métier avec l\'allocation de ressources ?'],
+    products:['IBM API Connect','IBM MQ','IBM Event Automation','IBM webMethods']
+  },
+  { id:'ia_embarquee', angle:198,
+    relay:{ icon:'gauge2', label:'IA / ML' },
+    satellite:{ label:'Optimisation IA', sublabel:'embarquée.', gauge:true },
+    desc:'Turbonomic embarque nativement des modèles d\'IA/ML pour analyser les patterns de consommation et prévoir les besoins en ressources. Cette IA intégrée prend des milliers de décisions d\'optimisation à la seconde.',
+    value:'L\'IA embarquée de Turbonomic analyse en continu la topologie applicative et prend des décisions d\'optimisation proactives avant que les problèmes n\'impactent les utilisateurs.',
+    questions:['Cherchez-vous à aller au-delà des seuils d\'alerte réactifs ?','Souhaitez-vous une optimisation proactive pilotée par l\'IA ?','Avez-vous besoin d\'une gestion autonome des ressources ?','Les employés passent-ils du temps sur des tâches répétitives ?','Cherchez-vous à créer des assistants virtuels ou chatbots ?','Devez-vous automatiser des processus métier avec l\'IA ?'],
+    products:['IBM Turbonomic ARM (IA intégrée)','IBM watsonx.ai','IBM Bob','watsonx Orchestrate'],
+    subgraph:{
+      side:'left',
+      nodes:[
+        {
+          id:'wca_ansible_ai',
+          label:'IBM Bob',
+          sublabel:'Programmeur IA en binôme',
+          desc:'IBM Bob est le programmeur en binôme IA qui accélère le développement logiciel, la modernisation des applications et les scripts d\'automatisation. Avec ses capacités agentiques, il porte le code de la conception à la production — en Python, YAML, Java, RPG, COBOL et PL/SQL.',
+          value:'Compresse les tâches de développement de semaines en heures. Génère et optimise les scripts d\'automatisation IA directement intégrables dans Turbonomic pour fermer la boucle d\'optimisation sans intervention humaine.',
+          differentiators:['SDLC agentique de la conception à la production','Packages Premium pour IBM i, Z et modernisation Java','Analyse des secrets intégrée — sécurité-en-premier','Profondeur dans les langages legacy : RPG, COBOL, PL/SQL'],
+          competitors:['GitHub Copilot','Cursor','Claude Code']
+        },
+        {
+          id:'wxorch',
+          label:'watsonx Orchestrate',
+          sublabel:'Automatisation IA des workflows',
+          desc:'Plateforme d\'automatisation propulsée par l\'IA pour créer et déployer des flux de travail intelligents et des assistants numériques. S\'intègre avec Turbonomic pour orchestrer des actions de remédiation pilotées par l\'IA via des interfaces en langage naturel.',
+          value:'Automatise les tâches répétitives à 80 %, améliore la productivité des équipes IT et fournit des interfaces IA conversationnelles pour déclencher des actions Turbonomic sans intervention manuelle.',
+          differentiators:['Automatisation propulsée par l\'IA générative','Interface en langage naturel','Compétences prédéfinies pour l\'IT','Intégration d\'entreprise native'],
+          competitors:['UiPath','Automation Anywhere','Microsoft Power Automate','ServiceNow']
+        }
+      ],
+      edges:[
+        { from:'wca_ansible_ai', to:'wxorch', label:'IBM Bob génère les compétences Orchestrate' },
+        { from:'turbonomic', to:'wca_ansible_ai', label:'Données IA → scripts d\'optimisation' },
+        { from:'turbonomic', to:'wxorch', label:'Alertes → workflows automatisés' }
+      ]
+    }
+  },
+  { id:'dns_ns1', angle:234,
+    relay:{ icon:'usb', label:'DNS' },
+    satellite:{ label:'DNS', sublabel:'IBM NS1', gauge:true },
+    desc:'IBM NS1 Connect fournit un DNS intelligent avec pilotage du trafic avancé. Turbonomic peut utiliser les données de performance réseau NS1 pour prendre des décisions d\'optimisation tenant compte de la topologie réseau.',
+    value:'La combinaison NS1 + Turbonomic assure que les ressources sont optimisées en fonction des performances réseau réelles et du routage du trafic utilisateur.',
+    questions:['Des problèmes réseau impactent-ils les performances de vos applications ?','Utilisez-vous IBM NS1 ?'],
+    products:['IBM NS1 Connect','IBM Turbonomic ARM']
+  },
+  { id:'reseau_sevone', angle:270,
+    relay:{ icon:'wifi', label:'Réseau NPM' },
+    satellite:{ label:'Réseau (NPM)', sublabel:'IBM SevOne', gauge:true },
+    desc:'IBM SevOne est la plateforme de surveillance des performances réseau (NPM). Les données SevOne alimentent Turbonomic pour fournir un contexte réseau dans les décisions d\'optimisation.',
+    value:'SevOne + Turbonomic offre une visibilité full-stack : SevOne surveille l\'infrastructure réseau, Turbonomic optimise les ressources en tenant compte du contexte réseau.',
+    questions:['Gérez-vous une infrastructure réseau complexe ?','Cherchez-vous à corréler performance réseau et performance applicative ?'],
+    products:['IBM SevOne','IBM Turbonomic ARM']
+  },
+  { id:'apm_instana', angle:306,
+    relay:{ icon:'boxes', label:'APM' },
+    satellite:{ label:'Applications (APM)', sublabel:'IBM Instana', gauge:true },
+    desc:'IBM Instana est la plateforme APM avec granularité d\'1 seconde et découverte automatique. Les métriques Instana pilotent directement les décisions d\'optimisation de Turbonomic, créant une boucle d\'optimisation continue.',
+    value:'Instana détecte les problèmes de performance en temps réel, Turbonomic y répond automatiquement en réallouant les ressources — réduisant le MTTR de 90 %.',
+    questions:['Avez-vous des applications en microservices ou conteneurisées ?','Cherchez-vous à corréler problèmes applicatifs et ressources IT ?','Souhaitez-vous une remédiation automatique ?'],
+    products:['IBM Instana','IBM Turbonomic ARM']
+  }
+];
+
+const HUB_DATA = {
+  id:'turbonomic',
+  label:'IBM Turbonomic ARM',
+  desc:'IBM Turbonomic ARM (Application Resource Management) est la plateforme centrale d\'optimisation des ressources applicatives. Elle orchestre et optimise en continu l\'allocation des ressources à travers toute la pile technologique.',
+  value:'Réduit les coûts cloud de 30 à 50 %, améliore les performances applicatives de 30 % et automatise l\'optimisation des ressources en temps réel.',
+  questions:['Vos coûts cloud sont-ils supérieurs aux prévisions ?','Avez-vous des problèmes de performance ?','Dimensionnez-vous manuellement vos VM ou conteneurs ?','Avez-vous besoin d\'optimiser l\'utilisation des ressources cross-stack ?'],
+  products:['IBM Turbonomic ARM']
+};
+
+const CONCERT_DATA = {
+  id:'concert',
+  label:'IBM Concert',
+  sublabel:'Gestion applicative IA — Cloud Hybride',
+  desc:'IBM Concert est la plateforme de gestion d\'applications propulsée par l\'IA offrant une visibilité et un contrôle unifiés dans des environnements cloud hybrides. Elle s\'intègre avec Turbonomic pour corréler les insights applicatifs avec l\'optimisation des ressources.',
+  value:'Réduit le MTTR de 40 %, offre une visibilité à 360° sur les applications et automatise la remédiation des problèmes courants — en synergie directe avec Turbonomic ARM pour une boucle d\'optimisation complète.',
+  questions:['Avez-vous des difficultés de visibilité sur votre parc applicatif ?','Gérez-vous des applications sur plusieurs clouds ?','Devez-vous réduire le temps moyen de résolution ?','Cherchez-vous à automatiser les tâches de gestion applicative ?','Avez-vous des environnements cloud hybrides complexes à superviser ?'],
+  differentiators:['Insights propulsés par l\'IA générative','Vue unifiée cloud hybride multi-cloud','Remédiation automatisée des incidents','Intégration native avec Turbonomic, Instana et NS1'],
+  competitors:['ServiceNow AIOps','BMC Helix','Micro Focus Operations Bridge','Splunk ITSI'],
+  products:['IBM Concert','IBM Turbonomic ARM','IBM Instana']
+};
+
+let selectedId = null;
+let selectedSubId = null;
+let selectedConcert = false;
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function iconPath(type) {
+  const icons = {
+    boxes:`M-7-7h5v5h-5zM2-7h5v5h-5zM-7 2h5v5h-5zM2 2h5v5h-5z`,
+    wifi:`M0 5a1.5 1.5 0 0 0 0 0M-3.5 1.5a5 5 0 0 1 7 0M-7-2a9 9 0 0 1 14 0M-9.5-5.5a13 13 0 0 1 19 0`,
+    usb:`M0-7v14M-4-3h8M-5 5h10M-6-7h12v5h-12z`,
+    settings:`M-1-8h2v3h-2zM-1 5h2v3h-2zM5-1h3v2h-3zM-8-1h3v2h-3zM-5.7-5.7l1.4 1.4M3.3 3.3l1.4 1.4M3.3-5.7l-1.4 1.4M-5.7 3.3l-1.4 1.4M0-5a5 5 0 0 1 0 10a5 5 0 0 1 0-10zM0-2a2 2 0 0 1 0 4a2 2 0 0 1 0-4z`,
+    screen:`M-7-5h14v9h-14zM-3 4v3M3 4v3M-4 7h8`,
+    screen2:`M-7-5h14v9h-14zM0 4v3M-4 7h8`,
+    chip:`M-5-5h10v10h-10zM-8-2h3M-8 0h3M-8 2h3M5-2h3M5 0h3M5 2h3M-2-8v3M0-8v3M2-8v3M-2 5v3M0 5v3M2 5v3`,
+    grid:`M-7-7h4v4h-4zM-1-7h4v4h-4zM5-7h4v4h-4zM-7-1h4v4h-4zM-1-1h4v4h-4zM5-1h4v4h-4zM-7 5h4v4h-4zM-1 5h4v4h-4zM5 5h4v4h-4z`,
+    automation:`M-7 0h14M6 0l-4-4M6 0l-4 4M-4-7l4-4 4 4M-4 7l4 4 4-4`,
+    gauge:`M-7 3a7 7 0 0 1 14 0M-5 3a5 5 0 0 1 10 0M0-5v4M-4 0l3 1`,
+    gauge2:`M-7 2a7 7 0 0 1 14 0M0-6v4M-5-4l3 3M5-4l-3 3`,
+    qr:`M-7-7h5v5h-5zM2-7h5v5h-5zM-7 2h5v5h-5zM2 2h2v2h-2zM5 2h2v2h-2zM2 5h2v2h-2zM5 5h2v2h-2z`
+  };
+  return icons[type] || `M-5-5h10v10h-10z`;
+}
+
+function gaugeIconSvg(x, y, size) {
+  const r = size/2;
+  return `<g transform="translate(${x},${y})">
+    <path d="M${-r} 0 a${r} ${r} 0 0 1 ${r*2} 0" fill="none" stroke="#bb77ff" stroke-width="2"/>
+    <path d="M${-r} 0 a${r} ${r} 0 0 1 ${r*0.6} ${-r*0.8}" fill="none" stroke="#ff6600" stroke-width="2.5"/>
+    <circle cx="0" cy="0" r="2" fill="#ff6600"/>
+    <line x1="0" y1="0" x2="${-r*0.5}" y2="${-r*0.7}" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  </g>`;
+}
+
+function polar(cx, cy, r, angleDeg) {
+  const a = (angleDeg - 90) * Math.PI / 180;
+  return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+}
+
+function render() {
+  const svg = document.getElementById('map-svg');
+  const W = svg.clientWidth || svg.parentElement.clientWidth;
+  const H = svg.clientHeight || svg.parentElement.clientHeight;
+  if (W < 100 || H < 100) return;
+
+  const cx = W * 0.5, cy = H * 0.5;
+  const HUB_R = Math.min(W, H) * 0.1;
+  const RELAY_R = HUB_R * 0.42;
+  const RELAY_D = HUB_R * 2.65;
+  const SAT_D = HUB_R * 4.4;
+  const SAT_W = 165, SAT_H = 42;
+
+  document.getElementById('stat-nodes').textContent = NODES.length + ' ';
+
+  /* Palette — one colour per node, ordered by angle */
+  const NODE_COLORS = [
+    '#ff3eb5', // rse_envizi      -90  rose vif
+    '#ff6400', // infra_vmware    -54  orange brûlant
+    '#ffd000', // alt_vmware      -18  jaune pur
+    '#00e676', // ansible_terraform 18 vert électrique
+    '#00e5ff', // cloud_optim      54  cyan néon
+    '#448aff', // saas_hybrid      90  bleu électrique
+    '#d500f9', // finops_apptio   126  violet néon
+    '#ff4081', // integration_api 162  rose électrique
+    '#1de9b6', // ia_embarquee    198  turquoise néon
+    '#c77dff', // dns_ns1         234  lilas vif
+    '#69ff47', // reseau_sevone   270  vert lime
+    '#e040fb', // apm_instana     306  magenta
+  ];
+
+  // Rebuild defs from scratch every render (avoids stale DOM refs)
+  let arrowDefs = NODE_COLORS.map((col, i) =>
+    `<marker id="arr${i}" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,7 L10,3.5 z" fill="${col}"/></marker>`
+  ).join('');
+  let html = `<defs>
+    <radialGradient id="hubGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#b060ff"/>
+      <stop offset="60%" stop-color="#7000e8"/>
+      <stop offset="100%" stop-color="#2d006b"/>
+    </radialGradient>
+    ${arrowDefs}
+    <marker id="subArrow" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto"><path d="M0,0 L0,5 L7,2.5 z" fill="#8a3ffc"/></marker>
+  </defs>`;
+
+  /* Lines */
+  NODES.forEach((n, ni) => {
+    const rp = polar(cx, cy, RELAY_D, n.angle);
+    const sp = polar(cx, cy, SAT_D, n.angle);
+    const isActive = selectedId === n.id;
+    const isDimmed = selectedId && !isActive;
+    const col = NODE_COLORS[ni] || '#8a3ffc';
+    const lc = `conn-line${isActive?' active':''}${isDimmed?' dimmed':''}`;
+    const dc = `conn-dot${isActive?' active':''}${isDimmed?' dimmed':''}`;
+    // shorten the last segment so the arrowhead doesn't overlap the pill
+    const dx = sp.x - rp.x, dy = sp.y - rp.y;
+    const len = Math.sqrt(dx*dx + dy*dy);
+    const shorten = 14;
+    const sp2 = len > shorten ? { x: sp.x - dx/len*shorten, y: sp.y - dy/len*shorten } : sp;
+    html += `<line class="${lc}" style="stroke:${col}" x1="${cx}" y1="${cy}" x2="${rp.x}" y2="${rp.y}"/>`;
+    html += `<line class="${lc}" style="stroke:${col}" marker-end="url(#arr${ni})" x1="${rp.x}" y1="${rp.y}" x2="${sp2.x}" y2="${sp2.y}"/>`;
+  });
+
+  /* Hub */
+  const isHubActive = selectedId === 'hub';
+  /* Concert ring (drawn BEFORE hub so hub is on top) */
+  const CONCERT_R = HUB_R * 1.45;
+  const ac = selectedConcert ? ' active' : '';
+
+  // Arc paths for textPath labels
+  // Top arc (for "IBM Concert") — slightly inside the ring, clockwise
+  // Title arc centred in the corona (between hub edge and concert ring)
+  const titleR = HUB_R + (CONCERT_R - HUB_R) * 0.6;
+  const subR   = HUB_R + (CONCERT_R - HUB_R) * 0.6;
+  // Top arc: starts at left, curves over top to right (arc sweeps upward)
+  const topArc    = `M ${cx - titleR} ${cy} A ${titleR} ${titleR} 0 0 1 ${cx + titleR} ${cy}`;
+  // Bottom arc: starts at left, curves under bottom to right
+  const bottomArc = `M ${cx - subR}   ${cy} A ${subR}   ${subR}   0 0 0 ${cx + subR}   ${cy}`;
+
+  html += `<defs>
+    <radialGradient id="concertGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="${Math.round(HUB_R/CONCERT_R*100)}%" stop-color="#40c4ff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#40c4ff" stop-opacity="${selectedConcert ? 0.14 : 0.05}"/>
+    </radialGradient>
+    <path id="cTopArc"    d="${topArc}"/>
+    <path id="cBottomArc" d="${bottomArc}"/>
+  </defs>`;
+
+  // 9 keywords on the outer arc edge, tangentially rotated
+  const kwItems = [
+    { a:  -90, t: 'AIOps' },
+    { a:  -45, t: 'Cloud Hybride' },
+    { a:    0, t: 'Visibilité 360°' },
+    { a:   45, t: 'MTTR −40%' },
+    { a:   90, t: 'Remédiation' },
+    { a:  135, t: 'IA Générative' },
+    { a:  180, t: 'Multi-Cloud' },
+    { a:  225, t: 'Hybride IT' },
+    { a:  270, t: 'Observabilité' },
+  ];
+  const kwOpacity = selectedConcert ? 1 : 0.75;
+
+  const kwTexts = kwItems.map(item => {
+    const rad = (item.a - 90) * Math.PI / 180;
+    // Keywords sit just outside the ring edge
+    const kwR = CONCERT_R + 16;
+    const tx = cx + kwR * Math.cos(rad);
+    const ty = cy + kwR * Math.sin(rad);
+    const isBottom = item.a > 0 && item.a < 180;
+    const rot = isBottom ? item.a + 180 : item.a;
+    return `<text x="${tx}" y="${ty}"
+      font-family="IBM Plex Sans,sans-serif" font-size="13" font-weight="600"
+      fill="#ffffff" text-anchor="middle" dominant-baseline="middle"
+      opacity="${kwOpacity}" pointer-events="none"
+      style="transition:opacity 0.2s"
+      transform="rotate(${rot},${tx},${ty})">${esc(item.t)}</text>`;
+  }).join('');
+
+  const titleOpacity  = 1;
+  const subOpacity    = selectedConcert ? 1 : 0.85;
+
+  html += `
+    <g id="concert-group" role="button" aria-label="IBM Concert" tabindex="0" style="cursor:pointer">
+      <circle class="concert-hit" cx="${cx}" cy="${cy}" r="${CONCERT_R + 10}"/>
+      <circle cx="${cx}" cy="${cy}" r="${CONCERT_R}" fill="url(#concertGrad)" style="pointer-events:none"/>
+      <circle class="concert-band${ac}" cx="${cx}" cy="${cy}" r="${CONCERT_R}" style="pointer-events:none"/>
+      <circle class="concert-ring${ac}" cx="${cx}" cy="${cy}" r="${CONCERT_R}" style="pointer-events:none"/>
+      ${kwTexts}
+      <text font-family="IBM Plex Sans,sans-serif" font-size="24" font-weight="700" letter-spacing="3"
+        fill="#ffffff" opacity="${titleOpacity}" pointer-events="none" style="transition:opacity 0.2s">
+        <textPath href="#cTopArc" startOffset="50%" text-anchor="middle" dy="-4">IBM Concert</textPath>
+      </text>
+      <text font-family="IBM Plex Sans,sans-serif" font-size="11" font-weight="500"
+        fill="#40c4ff" opacity="${subOpacity}" pointer-events="none" style="transition:opacity 0.2s">
+        <textPath href="#cBottomArc" startOffset="50%" text-anchor="middle">Gestion Applicative IA</textPath>
+      </text>
+    </g>`;
+
+  html += `
+    <g id="hub-group" role="button" aria-label="IBM Turbonomic ARM" tabindex="0" style="cursor:pointer">
+      <circle cx="${cx}" cy="${cy}" r="${HUB_R}" class="hub-circle" style="filter:drop-shadow(0 0 24px rgba(176,96,255,0.9)) drop-shadow(0 0 8px rgba(176,96,255,0.6))"/>
+      <text x="${cx}" y="${cy - HUB_R*0.2}" class="hub-text-main">IBM</text>
+      <text x="${cx}" y="${cy + HUB_R*0.13}" class="hub-text-sub">Turbonomic</text>
+      <text x="${cx}" y="${cy + HUB_R*0.43}" class="hub-text-arm">ARM</text>
+    </g>`;
+
+  /* Relays */
+  NODES.forEach(n => {
+    const p = polar(cx, cy, RELAY_D, n.angle);
+    const isActive = selectedId === n.id;
+    const isDimmed = selectedId && !isActive;
+    const cls = `relay-node${isActive?' active':''}${isDimmed?' dimmed':''}`;
+    const sc = RELAY_R / 11;
+    html += `
+      <g class="${cls}" data-id="${n.id}" role="button" aria-label="${esc(n.relay.label)}" tabindex="0">
+        <circle cx="${p.x}" cy="${p.y}" r="${RELAY_R}" class="relay-circle"/>
+        <path d="${iconPath(n.relay.icon)}" transform="translate(${p.x},${p.y}) scale(${sc})" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>`;
+  });
+
+  /* Satellites */
+  NODES.forEach((n, ni) => {
+    const p = polar(cx, cy, SAT_D, n.angle);
+    const nodeColor = NODE_COLORS[ni] || '#8a3ffc';
+    const isActive = selectedId === n.id;
+    const isDimmed = selectedId && !isActive;
+    const cls = `sat-node${isActive?' active':''}${isDimmed?' dimmed':''}`;
+    const hasGauge = n.satellite.gauge;
+    const hasSub = !!n.satellite.sublabel;
+    const gx = p.x - SAT_W/2 + 20;
+    const textX = hasGauge ? p.x + 8 : p.x;
+    const textY1 = hasSub ? p.y - 7 : p.y;
+    html += `
+      <g class="${cls}" data-id="${n.id}" role="button" aria-label="${esc(n.satellite.label)}" tabindex="0">
+        <rect x="${p.x-SAT_W/2}" y="${p.y-SAT_H/2}" width="${SAT_W}" height="${SAT_H}" class="sat-pill" rx="21"/>
+        ${hasGauge ? gaugeIconSvg(gx, p.y, 14) : ''}
+        <text x="${textX}" y="${textY1}" class="sat-label">${esc(n.satellite.label)}</text>
+        ${hasSub ? `<text x="${textX}" y="${p.y+10}" class="sat-sublabel">${esc(n.satellite.sublabel)}</text>` : ''}
+      </g>`;
+
+    /* ── Sub-nodes: side column (left or right) ── */
+    if (n.subgraph) {
+      const SUB_W = 190, SUB_H = 46, SUB_GAP = 12;
+      const count = n.subgraph.nodes.length;
+      const onLeft = n.subgraph.side === 'left';
+      const sx = onLeft ? SUB_W / 2 + 12 : W - SUB_W / 2 - 12;
+      const totalH = count * SUB_H + (count - 1) * SUB_GAP;
+
+      // Only check satellites whose X overlaps the sub-node column (±SUB_W)
+      const colBands = NODES
+        .map(nd => {
+          const sp = polar(cx, cy, SAT_D, nd.angle);
+          return { x: sp.x, y: sp.y };
+        })
+        .filter(sp => Math.abs(sp.x - sx) < SAT_W / 2 + SUB_W / 2 + 20)
+        .map(sp => ({ min: sp.y - SAT_H / 2 - 12, max: sp.y + SAT_H / 2 + 12 }));
+
+      function subIsClear(sy) {
+        const bot = sy + totalH;
+        return colBands.every(b => bot < b.min || sy > b.max);
+      }
+
+      // Start near parent satellite y, search outward in both directions
+      const preferred = p.y - totalH / 2;
+      let startY = null;
+      for (let off = 0; off <= H; off += 6) {
+        for (const sign of [0, 1, -1]) {
+          if (off === 0 && sign !== 0) continue;
+          const cand = Math.max(SUB_H / 2 + 4, Math.min(H - totalH - 4, preferred + sign * off));
+          if (subIsClear(cand)) { startY = cand; break; }
+        }
+        if (startY !== null) break;
+      }
+      if (startY === null) startY = Math.max(SUB_H / 2 + 4, Math.min(H - totalH - 4, preferred));
+
+      const subPositions = n.subgraph.nodes.map((_, i) => ({
+        x: sx,
+        y: startY + i * (SUB_H + SUB_GAP) + SUB_H / 2
+      }));
+
+      n.subgraph.nodes.forEach((sn, i) => {
+        const sp2 = subPositions[i];
+        const ac = isActive ? 'active' : '';
+        const isSubActive = selectedSubId === sn.id && isActive;
+        const subCls = `sub-node ${ac}${isSubActive ? ' sub-selected' : ''}`;
+        const lx1 = onLeft ? p.x - SAT_W / 2 : p.x + SAT_W / 2;
+        const lx2 = onLeft ? sp2.x + SUB_W / 2 : sp2.x - SUB_W / 2;
+        html += `<line class="sub-line ${ac}" style="stroke:${nodeColor}" x1="${lx1}" y1="${p.y}" x2="${lx2}" y2="${sp2.y}"/>`;
+        html += `
+          <g class="${subCls}" data-sub-id="${sn.id}" data-parent-id="${n.id}" role="button" aria-label="${esc(sn.label)}" tabindex="${isActive?'0':'-1'}">
+            <rect x="${sp2.x-SUB_W/2}" y="${sp2.y-SUB_H/2}" width="${SUB_W}" height="${SUB_H}" class="sub-pill" rx="19"/>
+            <text x="${sp2.x}" y="${sp2.y - 8}" class="sub-label">${esc(sn.label)}</text>
+            <text x="${sp2.x}" y="${sp2.y + 9}" class="sub-sublabel">${esc(sn.sublabel)}</text>
+          </g>`;
+      });
+
+      // Dependency connector between the two sub-nodes
+      if (count === 2) {
+        const p0 = subPositions[0], p1 = subPositions[1];
+        const ac = isActive ? 'active' : '';
+        // Vertical connector only — no label (too cluttered inside pillules)
+        html += `<line class="sub-dep-line ${ac}" x1="${p0.x}" y1="${p0.y + SUB_H/2}" x2="${p1.x}" y2="${p1.y - SUB_H/2}" marker-end="url(#subArrow)"/>`;
+      }
+    }
+  });
+
+  svg.innerHTML = html;
+
+  /* Concert ring click */
+  svg.getElementById('concert-group').addEventListener('click', e => {
+    e.stopPropagation();
+    selectedConcert = !selectedConcert;
+    if (selectedConcert) { selectedId = null; selectedSubId = null; renderSidebarConcert(); }
+    else { renderSidebar(null); }
+    render();
+  });
+  svg.getElementById('concert-group').addEventListener('keydown', e => {
+    if (e.key==='Enter'||e.key===' ') {
+      e.preventDefault();
+      selectedConcert = !selectedConcert;
+      if (selectedConcert) { selectedId = null; selectedSubId = null; renderSidebarConcert(); }
+      else { renderSidebar(null); }
+      render();
+    }
+  });
+
+  /* Hub click */
+  svg.getElementById('hub-group').addEventListener('click', () => onNodeClick('hub'));
+  svg.getElementById('hub-group').addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();onNodeClick('hub');} });
+
+  /* Node clicks */
+  svg.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => onNodeClick(el.dataset.id));
+    el.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();onNodeClick(el.dataset.id);} });
+  });
+  /* Sub-node clicks → show sub-module detail in sidebar */
+  svg.querySelectorAll('[data-sub-id]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const parentId = el.dataset.parentId;
+      const subId = el.dataset.subId;
+      // Ensure parent is selected
+      if (selectedId !== parentId) { selectedId = parentId; }
+      // Toggle sub-selection
+      selectedSubId = selectedSubId === subId ? null : subId;
+      renderSidebar(selectedId);
+      render();
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key==='Enter'||e.key===' ') {
+        e.preventDefault(); e.stopPropagation();
+        const parentId = el.dataset.parentId;
+        const subId = el.dataset.subId;
+        if (selectedId !== parentId) { selectedId = parentId; }
+        selectedSubId = selectedSubId === subId ? null : subId;
+        renderSidebar(selectedId);
+        render();
+      }
+    });
+  });
+}
+
+function onNodeClick(id) {
+  selectedConcert = false; // deselect concert when clicking another node
+  if (selectedId === id) {
+    selectedId = null;
+    selectedSubId = null;
+  } else {
+    selectedId = id;
+    selectedSubId = null;
+  }
+  renderSidebar(selectedId);
+  render();
+}
+
+function renderSidebarConcert() {
+  const inner = document.getElementById('sidebar-inner');
+  const d = CONCERT_DATA;
+  const diffHtml = `
+    <p class="sb-section-label">Différenciateurs</p>
+    <div class="sb-products-list">${d.differentiators.map(df=>`<div class="sb-product-chip"><span class="chip-dot" style="background:#40c4ff"></span><span>${esc(df)}</span></div>`).join('')}</div>`;
+  const compHtml = `
+    <p class="sb-section-label">Concurrents</p>
+    <div class="sb-competitor-list" style="margin-bottom:16px">${d.competitors.map(c=>`<span class="sb-competitor-chip">${esc(c)}</span>`).join('')}</div>`;
+  const productsHtml = `
+    <p class="sb-section-label">Produits impliqués</p>
+    <div class="sb-products-list">${d.products.map(p=>`<div class="sb-product-chip"><span class="chip-dot" style="background:#40c4ff"></span><span>${esc(p)}</span></div>`).join('')}</div>`;
+  const qHtml = `
+    <p class="sb-section-label">Questions de découverte</p>
+    <div class="sb-questions">${d.questions.map(q=>`<div class="sb-question-item"><span class="sb-q-icon" style="background:#40c4ff">?</span><span>${esc(q)}</span></div>`).join('')}</div>`;
+  inner.innerHTML = `
+    <p class="sb-eyebrow" style="color:#40c4ff">Anneau orbital</p>
+    <p class="sb-name">${esc(d.label)}</p>
+    <p class="sb-subtitle">${esc(d.sublabel)}</p>
+    <p class="sb-section-label">Description</p>
+    <p class="sb-desc">${esc(d.desc)}</p>
+    <p class="sb-section-label">Valeur client</p>
+    <div class="sb-value" style="border-left-color:#40c4ff">${esc(d.value)}</div>
+    ${diffHtml}${compHtml}${productsHtml}${qHtml}`;
+}
+
+function renderSidebar(id) {
+  const inner = document.getElementById('sidebar-inner');
+  if (!id) {
+    inner.innerHTML = `<div class="sidebar-empty"><p>Cliquez sur un nœud pour afficher les détails.</p><p class="empty-hint">Hub central ou nœud satellite</p></div>`;
+    return;
+  }
+
+  // If a sub-node is selected, show its dedicated detail view
+  if (selectedSubId) {
+    const parentNode = NODES.find(n => n.id === id);
+    const subData = parentNode && parentNode.subgraph && parentNode.subgraph.nodes.find(sn => sn.id === selectedSubId);
+    if (subData) {
+      const diffHtml = subData.differentiators ? `
+        <p class="sb-section-label">Différenciateurs</p>
+        <div class="sb-products-list">${subData.differentiators.map(d=>`<div class="sb-product-chip"><span class="chip-dot" style="background:#0f62fe"></span><span>${esc(d)}</span></div>`).join('')}</div>` : '';
+      const compHtml = subData.competitors ? `
+        <p class="sb-section-label">Concurrents</p>
+        <div class="sb-competitor-list" style="margin-bottom:16px">${subData.competitors.map(c=>`<span class="sb-competitor-chip">${esc(c)}</span>`).join('')}</div>` : '';
+      const qHtml = subData.questions ? `
+        <p class="sb-section-label">Questions de découverte</p>
+        <div class="sb-questions">${subData.questions.map(q=>`<div class="sb-question-item"><span class="sb-q-icon">?</span><span>${esc(q)}</span></div>`).join('')}</div>` : '';
+      inner.innerHTML = `
+        <p class="sb-eyebrow">Module add-on</p>
+        <p class="sb-name">${esc(subData.label)}</p>
+        <p class="sb-subtitle">${esc(subData.sublabel)}</p>
+        <p class="sb-section-label">Description</p>
+        <p class="sb-desc">${esc(subData.desc)}</p>
+        <p class="sb-section-label">Valeur client</p>
+        <div class="sb-value">${esc(subData.value)}</div>
+        ${diffHtml}${compHtml}${qHtml}`;
+      return;
+    }
+  }
+
+  const data = id === 'hub' ? HUB_DATA : NODES.find(n => n.id === id);
+  if (!data) return;
+
+  // If parent has subgraph, show summary of add-ons with a hint to click them
+  let subgraphHtml = '';
+  if (data.subgraph) {
+    const sgNodes = data.subgraph.nodes;
+    subgraphHtml = `
+      <p class="sb-section-label">Add-ons disponibles</p>
+      <div class="sb-subgraph-card">
+        <div class="sb-subgraph-title">Cliquez sur un module pour voir son détail</div>
+        ${sgNodes.map(sn => `
+          <div class="sb-subgraph-node ${sn.id}">
+            <div style="font-weight:600">${esc(sn.label)}</div>
+            <div class="sb-subgraph-node-sub">${esc(sn.sublabel)}</div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  const productsHtml = data.products ? `
+    <p class="sb-section-label">Produits impliqués</p>
+    <div class="sb-products-list">${data.products.map(p=>`<div class="sb-product-chip"><span class="chip-dot"></span><span>${esc(p)}</span></div>`).join('')}</div>` : '';
+  const qHtml = data.questions ? `
+    <p class="sb-section-label">Questions de découverte</p>
+    <div class="sb-questions">${data.questions.map(q=>`<div class="sb-question-item"><span class="sb-q-icon">?</span><span>${esc(q)}</span></div>`).join('')}</div>` : '';
+  const isHub = id === 'hub';
+  inner.innerHTML = `
+    <p class="sb-eyebrow">${isHub ? 'Hub central' : 'Domaine satellite'}</p>
+    <p class="sb-name">${esc(isHub ? data.label : data.satellite.label)}</p>
+    ${!isHub && data.satellite.sublabel ? `<p class="sb-subtitle">${esc(data.satellite.sublabel)}</p>` : '<div class="sb-sep"></div>'}
+    <p class="sb-section-label">Description</p>
+    <p class="sb-desc">${esc(data.desc)}</p>
+    <p class="sb-section-label">Valeur client</p>
+    <div class="sb-value">${esc(data.value)}</div>
+    ${subgraphHtml}${productsHtml}${qHtml}`;
+}
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const app = document.getElementById('app');
+  app.dataset.theme = app.dataset.theme === 'dark' ? 'light' : 'dark';
+  render();
+});
+document.getElementById('close-btn').addEventListener('click', () => {
+  selectedId=null; selectedSubId=null; selectedConcert=false;
+  renderSidebar(null); render();
+});
+
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 60); });
+document.addEventListener('DOMContentLoaded', () => setTimeout(render, 50));
+if (document.readyState === 'complete') setTimeout(render, 50);
+</script>
+</body>
+</html>
