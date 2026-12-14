@@ -335,8 +335,36 @@ const NODES = [
     satellite:{ label:'Intégration / API /Kafka', sublabel:'/ MQ / webMethods', gauge:true },
     desc:'Turbonomic s\'intègre via API REST avec les plateformes d\'intégration IBM (API Connect, MQ, Event Automation, webMethods) pour recevoir des signaux métier et adapter l\'allocation des ressources en temps réel.',
     value:'L\'intégration avec le middleware IBM permet à Turbonomic d\'anticiper les pics de charge et d\'optimiser proactivement les ressources.',
-    questions:['Utilisez-vous IBM MQ, API Connect ou webMethods ?','Cherchez-vous à corréler les événements métier avec l\'allocation de ressources ?'],
-    products:['IBM API Connect','IBM MQ','IBM Event Automation','IBM webMethods']
+    questions:['Utilisez-vous IBM MQ, API Connect ou webMethods ?','Cherchez-vous à corréler les événements métier avec l\'allocation de ressources ?','Avez-vous des systèmes legacy à intégrer avec des applications modernes ?','Gérez-vous plusieurs outils d\'intégration ?','Avez-vous besoin de traiter des données en temps réel ?','Construisez-vous des architectures orientées événements ?'],
+    products:['IBM API Connect','IBM MQ','IBM Event Automation','IBM webMethods','Confluent Kafka'],
+    subgraph:{
+      side:'left',
+      nodes:[
+        {
+          id:'webmethods',
+          label:'IBM webMethods',
+          sublabel:'Intégration hybride & B2B',
+          desc:'Plateforme d\'intégration complète pour connecter applications, données et appareils dans des environnements hybrides. S\'intègre avec Turbonomic pour permettre une allocation dynamique des ressources déclenchée par les événements d\'intégration et les flux B2B.',
+          value:'Accélère les projets d\'intégration de 60 %, réduit les coûts de maintenance et offre une visibilité unifiée sur toutes les intégrations — avec Turbonomic optimisant automatiquement les ressources lors des pics d\'activité B2B.',
+          differentiators:['Plus de 30 ans d\'expertise en intégration','Solides capacités B2B/EDI','Plateforme d\'intégration hybride','Connecteurs prédéfinis pour plus de 300 applications'],
+          competitors:['MuleSoft','Dell Boomi','Informatica','TIBCO']
+        },
+        {
+          id:'confluent',
+          label:'Confluent / Kafka',
+          sublabel:'Streaming temps réel & Event-Driven',
+          desc:'Plateforme de streaming Kafka de niveau entreprise, disponible en Confluent Cloud ou auto-géré. Sert de colonne vertébrale de données en temps réel pour les solutions d\'intégration hybride IBM — faisant le pont entre la messagerie legacy IBM MQ et les flux d\'événements Kafka modernes.',
+          value:'Backbone de streaming universel reliant les plateformes IBM : fait le pont entre IBM MQ legacy et Kafka temps réel, alimente les pipelines watsonx et permet une automatisation orientée événements à l\'échelle entreprise — Turbonomic dimensionne les brokers Kafka automatiquement selon la charge.',
+          differentiators:['Partenariat stratégique IBM — certifié cloud hybride','Pont MQ natif vers Kafka pour la migration legacy','Alimente les pipelines watsonx.ai en temps réel','Écosystème Kafka complet : RBAC, Schema Registry, support entreprise'],
+          competitors:['Amazon MSK','AWS Kinesis','Azure Event Hubs','Google Pub/Sub','Red Hat AMQ Streams']
+        }
+      ],
+      edges:[
+        { from:'webmethods', to:'confluent', label:'Events B2B → streaming Kafka' },
+        { from:'turbonomic', to:'webmethods', label:'Optimisation ressources intégration' },
+        { from:'turbonomic', to:'confluent', label:'Dimensionnement brokers Kafka' }
+      ]
+    }
   },
   { id:'ia_embarquee', angle:198,
     relay:{ icon:'gauge2', label:'IA / ML' },
