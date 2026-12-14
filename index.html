@@ -455,7 +455,10 @@ const CONCERT_DATA = {
   questions:['Avez-vous des difficultés de visibilité sur votre parc applicatif ?','Gérez-vous des applications sur plusieurs clouds ?','Devez-vous réduire le temps moyen de résolution ?','Cherchez-vous à automatiser les tâches de gestion applicative ?','Avez-vous des environnements cloud hybrides complexes à superviser ?'],
   differentiators:['Insights propulsés par l\'IA générative','Vue unifiée cloud hybride multi-cloud','Remédiation automatisée des incidents','Intégration native avec Turbonomic, Instana et NS1'],
   competitors:['ServiceNow AIOps','BMC Helix','Micro Focus Operations Bridge','Splunk ITSI'],
-  products:['IBM Concert','IBM Turbonomic ARM','IBM Instana']
+  products:['IBM Concert','IBM Turbonomic ARM','IBM Instana'],
+  seismic:[
+    { label:'Quick Reference Guide — IBM Concert', url:'https://ibm.seismic.com/apps/doccenter/861ea1fd-99e0-44d7-9135-85412e5c28d1/doc/%25252Fdd3359e5f7-a856-a91b-7688-41024b2ac637%25252FdfNTY4NmVhOWItY2RkNS04ZWY3LTZkNzItZTQwZjczMWUyMjk1%25252CPT0%25253D%25252CQXV0b21hdGlvbiBQbGF0Zm9ybQ%25253D%25253D%25252FdfNDRmODBlMzMtY2ViMC0zMDI1LTVhNDEtNzg2OTg4MWVmZDBl%25252COthers%25252FdfOTRiYmU4NTQtNWY4NC03Y2QyLWZjYWUtOGIxYmFmZjkyZThk%25252CPT0%25253D%25252CUXVpY2sgcmVmZXJlbmNlIGd1aWRl%25252Flf39c87525-620b-4c5d-bd41-21a4792e3c66//?mode=view&searchId=8ba5498e-d016-4784-bcdc-6e669559cd56&anchorId=a3382694-0346-418b-b8f4-0301cf3c92f4' }
+  ]
 };
 
 let selectedId = null;
@@ -828,6 +831,13 @@ function renderSidebarConcert() {
   const qHtml = `
     <p class="sb-section-label">Questions de découverte</p>
     <div class="sb-questions">${d.questions.map(q=>`<div class="sb-question-item"><span class="sb-q-icon" style="background:#40c4ff">?</span><span>${esc(q)}</span></div>`).join('')}</div>`;
+  const seismicHtml = d.seismic ? `
+    <p class="sb-section-label">Seismic PTEG</p>
+    <div class="sb-seismic-list">${d.seismic.map(s=>`
+      <a class="sb-seismic-link" href="${s.url}" target="_blank" rel="noopener">
+        <span class="sb-seismic-icon">⟶</span>
+        <span>${esc(s.label)}</span>
+      </a>`).join('')}</div>` : '';
   inner.innerHTML = `
     <p class="sb-eyebrow" style="color:#40c4ff">Anneau orbital</p>
     <p class="sb-name">${esc(d.label)}</p>
@@ -836,7 +846,7 @@ function renderSidebarConcert() {
     <p class="sb-desc">${esc(d.desc)}</p>
     <p class="sb-section-label">Valeur client</p>
     <div class="sb-value" style="border-left-color:#40c4ff">${esc(d.value)}</div>
-    ${diffHtml}${compHtml}${productsHtml}${qHtml}`;
+    ${seismicHtml}${diffHtml}${compHtml}${productsHtml}${qHtml}`;
 }
 
 function renderSidebar(id) {
