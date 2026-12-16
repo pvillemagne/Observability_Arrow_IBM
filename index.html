@@ -122,6 +122,18 @@
   .sb-subgraph-node { padding: 6px 8px; border-left: 3px solid #6929c4; margin-bottom: 6px; background: var(--cds-layer-01); font-size: 12px; font-weight: 600; color: var(--cds-text-primary); }
   .sb-subgraph-node.cloudability { border-left-color: #0f62fe; }
   .sb-subgraph-node-sub { font-size: 11px; font-weight: 400; color: var(--cds-text-secondary); margin-top: 2px; }
+  /* Dépendances graphiques */
+  .sb-deps-section { margin-bottom: 14px; }
+  .sb-deps-title { font-family: var(--font-mono); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-secondary); margin-bottom: 8px; }
+  .sb-dep-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; margin-bottom: 5px; background: var(--cds-layer-01); border-left: 3px solid #393939; }
+  .sb-dep-item.dep-in  { border-left-color: #0f62fe; }
+  .sb-dep-item.dep-peer { border-left-color: #6929c4; }
+  .sb-dep-arrow { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 700; margin-top: 1px; }
+  .sb-dep-arrow.dep-in   { background: rgba(15,98,254,0.18); color: #78a9ff; }
+  .sb-dep-arrow.dep-peer { background: rgba(105,41,196,0.18); color: #be95ff; }
+  .sb-dep-body { flex: 1; min-width: 0; }
+  .sb-dep-from { font-size: 11px; font-weight: 600; color: var(--cds-text-primary); }
+  .sb-dep-label { font-size: 11px; color: var(--cds-text-secondary); margin-top: 2px; line-height: 1.4; }
   .sb-diff-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
   .sb-diff-item { font-size: 11px; color: var(--cds-text-secondary); padding-left: 10px; border-left: 2px solid var(--cds-border-subtle-02); }
   .sb-competitor-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
@@ -348,6 +360,13 @@ const NODES = [
           competitors:['ServiceNow ITBM','Planview','Changepoint','Upland Software'],
           seismic:[
             { label:'Sales Kit — IBM Apptio', url:'https://ibm.seismic.com/apps/doccenter/861ea1fd-99e0-44d7-9135-85412e5c28d1/doc/%25252Fdd3359e5f7-a856-a91b-7688-41024b2ac637%25252FdfNTY4NmVhOWItY2RkNS04ZWY3LTZkNzItZTQwZjczMWUyMjk1%25252CPT0%25253D%25252CQXV0b21hdGlvbiBQbGF0Zm9ybQ%25253D%25253D%25252FdfNDRmODBlMzMtY2ViMC0zMDI1LTVhNDEtNzg2OTg4MWVmZDBl%25252COthers%25252FdfOTRiYmU4NTQtNWY4NC03Y2QyLWZjYWUtOGIxYmFmZjkyZThk%25252CPT0%25253D%25252CU2FsZXMga2l0%25252Flf15ef4ee6-bc0b-46af-bcab-d7cc81559c08//?mode=view&searchId=2f735415-6465-4c27-b2f5-d6e03d7058bf&anchorId=a3382694-0346-418b-b8f4-0301cf3c92f4' }
+          ],
+          deps:[
+            { from:'IBM Turbonomic ARM', dir:'in',  color:'#0f62fe', label:'Les données d\'optimisation Turbonomic alimentent l\'analyse des coûts Apptio' },
+            { from:'IBM Concert',        dir:'in',  color:'#40c4ff', label:'Concert fournit des données de coût à Apptio pour la gestion financière' },
+            { from:'IBM Planning Analytics', dir:'in', color:'#8a3ffc', label:'Planning Analytics alimente les modèles financiers Apptio' },
+            { from:'Kubecost',           dir:'in',  color:'#6fdc8c', label:'Les données de coût Kubernetes Kubecost alimentent les modèles TBM Apptio' },
+            { from:'Apptio Cloudability',dir:'peer',color:'#78a9ff', label:'Apptio et Cloudability offrent une visibilité FinOps unifiée' }
           ]
         },
         {
@@ -360,6 +379,12 @@ const NODES = [
           competitors:['CloudHealth','Flexera','Spot.io','Vantage'],
           seismic:[
             { label:'Sales Kit — Apptio Cloudability', url:'https://ibm.seismic.com/apps/doccenter/861ea1fd-99e0-44d7-9135-85412e5c28d1/doc/%25252Fdd3359e5f7-a856-a91b-7688-41024b2ac637%25252FdfNTY4NmVhOWItY2RkNS04ZWY3LTZkNzItZTQwZjczMWUyMjk1%25252CPT0%25253D%25252CQXV0b21hdGlvbiBQbGF0Zm9ybQ%25253D%25253D%25252FdfNDRmODBlMzMtY2ViMC0zMDI1LTVhNDEtNzg2OTg4MWVmZDBl%25252COthers%25252FdfOTRiYmU4NTQtNWY4NC03Y2QyLWZjYWUtOGIxYmFmZjkyZThk%25252CPT0%25253D%25252CU2FsZXMga2l0%25252Flf8d7e27d8-9fb6-4831-9d47-48b7da44e3a1//?mode=view&searchId=67e45dc6-6ef9-4514-b9f3-855d654da219' }
+          ],
+          deps:[
+            { from:'IBM Turbonomic ARM', dir:'in',  color:'#0f62fe', label:'Les actions Turbonomic informent les recommandations de coût Cloudability' },
+            { from:'IBM Planning Analytics', dir:'in', color:'#8a3ffc', label:'Planning Analytics intègre les données de coûts cloud Cloudability' },
+            { from:'Kubecost',           dir:'in',  color:'#6fdc8c', label:'Kubecost fournit les données Kubernetes à Cloudability pour un reporting FinOps unifié' },
+            { from:'IBM Apptio',         dir:'peer',color:'#78a9ff', label:'Apptio et Cloudability offrent une visibilité FinOps unifiée' }
           ]
         }
       ],
@@ -931,6 +956,21 @@ function renderSidebar(id) {
             <span class="sb-seismic-icon">⟶</span>
             <span>${esc(s.label)}</span>
           </a>`).join('')}</div>` : '';
+      const depsHtml = subData.deps && subData.deps.length ? `
+        <p class="sb-section-label">Dépendances Synergie-Map</p>
+        <div class="sb-deps-section">
+          <div class="sb-deps-title">Source ↗ intégrations</div>
+          ${subData.deps.map(dep => {
+            const arrowSymbol = dep.dir === 'peer' ? '⇄' : '↗';
+            return `<div class="sb-dep-item dep-${dep.dir}">
+              <div class="sb-dep-arrow dep-${dep.dir}" style="color:${dep.color}">${arrowSymbol}</div>
+              <div class="sb-dep-body">
+                <div class="sb-dep-from" style="color:${dep.color}">${esc(dep.from)}</div>
+                <div class="sb-dep-label">${esc(dep.label)}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>` : '';
       inner.innerHTML = `
         <p class="sb-eyebrow">Module add-on</p>
         <p class="sb-name">${esc(subData.label)}</p>
@@ -939,7 +979,7 @@ function renderSidebar(id) {
         <p class="sb-desc">${esc(subData.desc)}</p>
         <p class="sb-section-label">Valeur client</p>
         <div class="sb-value">${esc(subData.value)}</div>
-        ${subSeismicHtml}${diffHtml}${compHtml}${qHtml}`;
+        ${subSeismicHtml}${depsHtml}${diffHtml}${compHtml}${qHtml}`;
       return;
     }
   }
