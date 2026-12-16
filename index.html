@@ -93,8 +93,12 @@
   .sb-q-icon { flex-shrink: 0; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; background: var(--cds-interactive); color: #fff; font-size: 10px; font-weight: 600; border-radius: 50%; margin-top: 1px; }
   .sidebar-empty { color: var(--cds-text-secondary); font-size: 13px; line-height: 1.5; padding: 8px 0; }
   .empty-hint { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-helper); margin-top: 12px; }
-  #footer { border-top: 1px solid var(--cds-border-subtle-01); background: var(--cds-background); padding: 0 16px; height: 32px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-secondary); }
+  #footer { border-top: 1px solid var(--cds-border-subtle-01); background: var(--cds-background); padding: 6px 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 7px; flex-shrink: 0; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cds-text-secondary); }
   #footer strong { color: var(--cds-text-primary); font-weight: 500; margin-right: 4px; }
+  #footer-info { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px; }
+  #footer-btns { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+  .footer-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; background:transparent; border:1px solid var(--cds-border-subtle-01); color:var(--cds-text-secondary); font-family:var(--font-mono); font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.05em; text-decoration:none; white-space:nowrap; transition:background 0.15s,color 0.15s,border-color 0.15s; }
+  .footer-btn:hover { background:var(--cds-layer-01); color:var(--cds-text-primary); }
   .footer-hint { color: var(--cds-text-helper); }
 
   /* Sub-nœuds inline */
@@ -186,52 +190,6 @@
   </div>
   <main id="main">
     <section id="map-area" aria-label="Carte hub-and-spoke Turbonomic">
-      <a href="https://arrow-ojhj.github.io/synergies-map/?lang=fr" target="_blank" rel="noopener"
-        style="position:absolute;top:12px;left:12px;z-index:10;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:rgba(22,22,34,0.85);backdrop-filter:blur(6px);border:1px solid #2e3350;color:#c6c6c6;font-family:var(--font-mono);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;text-decoration:none;transition:background 0.15s,color 0.15s;white-space:nowrap;"
-        onmouseover="this.style.background='rgba(60,60,90,0.95)';this.style.color='#fff'"
-        onmouseout="this.style.background='rgba(22,22,34,0.85)';this.style.color='#c6c6c6'">
-        <span style="font-size:13px">←</span> Synergies Portfolio IBM
-      </a>
-      <a href="https://pvillemagne.github.io/Strategie_IA_Arrow_IBM/" target="_blank" rel="noopener"
-        style="position:absolute;top:12px;left:240px;z-index:10;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:rgba(22,22,34,0.85);backdrop-filter:blur(6px);border:1px solid #6929c4;color:#be95ff;font-family:var(--font-mono);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;text-decoration:none;transition:background 0.15s,color 0.15s;white-space:nowrap;"
-        onmouseover="this.style.background='rgba(105,41,196,0.35)';this.style.color='#fff'"
-        onmouseout="this.style.background='rgba(22,22,34,0.85)';this.style.color='#be95ff'">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" style="flex-shrink:0">
-          <path d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2zm0 4a2 2 0 1 1-2 2 2 2 0 0 1 2-2zm4 17h-8v-2h3v-7h-2v-2h5v9h2z"/>
-        </svg>
-        IBM IA Synergie
-      </a>
-      <a href="mailto:ibmsoftware.ecs.fr@arrow.com?subject=Contact%20%E2%80%94%20IBM%20Observabilit%C3%A9%20%26%20Monitoring&body=Bonjour%20%C3%A9quipe%20IBM%20Arrow%20ECS%20France%2C%0A%0AJe%20souhaite%20en%20savoir%20plus%20sur%20les%20solutions%20IBM%20Observabilit%C3%A9%20%26%20Monitoring.%0A%0ACordialement%2C"
-        title="Contacter l'équipe IBM Arrow ECS France"
-        style="position:absolute;left:12px;top:52px;z-index:10;display:inline-flex;flex-direction:column;align-items:center;gap:7px;width:110px;padding:14px 10px;background:rgba(22,22,34,0.88);backdrop-filter:blur(6px);border:1px solid #2e3350;color:#78a9ff;text-decoration:none;transition:background 0.15s,color 0.15s,border-color 0.15s;"
-        onmouseover="this.style.background='rgba(15,98,254,0.25)';this.style.borderColor='#0f62fe';this.style.color='#fff'"
-        onmouseout="this.style.background='rgba(22,22,34,0.88)';this.style.borderColor='#2e3350';this.style.color='#78a9ff'">
-        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-          <path d="M28 6H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-2.2 2L16 14.8 6.2 8zM4 24V9.9l11.4 7.6a1 1 0 0 0 1.2 0L28 9.9V24z"/>
-        </svg>
-        <span style="font-family:var(--font-mono);font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;line-height:1.3;text-align:center">Contact</span>
-      </a>
-      <a href="https://ibm.seismic.com/apps/doccenter/861ea1fd-99e0-44d7-9135-85412e5c28d1/doc/%252Fdd3359e5f7-a856-a91b-7688-41024b2ac637%252FdfNTY4NmVhOWItY2RkNS04ZWY3LTZkNzItZTQwZjczMWUyMjk1%252CPT0%253D%252CQ3Jvc3MgQnJhbmQ%253D%252FdfNDRmODBlMzMtY2ViMC0zMDI1LTVhNDEtNzg2OTg4MWVmZDBl%252COthers%252FdfOTRiYmU4NTQtNWY4NC03Y2QyLWZjYWUtOGIxYmFmZjkyZThk%252CPT0%253D%252CUm91bmR1cCBvciBzdW1tYXJ5%252Flfe4447073-dca8-4869-9361-8f3c27412fbf/grid/" target="_blank" rel="noopener"
-        title="PTEG Global IBM — Seismic"
-        style="position:absolute;left:12px;top:154px;z-index:10;display:inline-flex;flex-direction:column;align-items:center;gap:7px;width:110px;padding:14px 10px;background:rgba(22,22,34,0.88);backdrop-filter:blur(6px);border:1px solid #2e3350;color:#a56eff;text-decoration:none;transition:background 0.15s,color 0.15s,border-color 0.15s;"
-        onmouseover="this.style.background='rgba(105,41,196,0.3)';this.style.borderColor='#8a3ffc';this.style.color='#fff'"
-        onmouseout="this.style.background='rgba(22,22,34,0.88)';this.style.borderColor='#2e3350';this.style.color='#a56eff'">
-        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-          <path d="M28 4H10a2 2 0 0 0-2 2v4H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-4h4a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM4 28V12h18v16zm24-6h-4V10a2 2 0 0 0-2-2H10V6h18z"/>
-        </svg>
-        <span style="font-family:var(--font-mono);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;line-height:1.4;text-align:center">Partner Technical Enablement Guides</span>
-      </a>
-      <a href="https://partnerportal.ibm.com/v2/fr/learning-progress" target="_blank" rel="noopener"
-        title="Badges IBM — Partner Portal"
-        style="position:absolute;left:12px;top:271px;z-index:10;display:inline-flex;flex-direction:column;align-items:center;gap:7px;width:110px;padding:14px 10px;background:rgba(22,22,34,0.88);backdrop-filter:blur(6px);border:1px solid #2e3350;color:#42be65;text-decoration:none;transition:background 0.15s,color 0.15s,border-color 0.15s;"
-        onmouseover="this.style.background='rgba(8,122,51,0.25)';this.style.borderColor='#42be65';this.style.color='#fff'"
-        onmouseout="this.style.background='rgba(22,22,34,0.88)';this.style.borderColor='#2e3350';this.style.color='#42be65'">
-        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-          <path d="M22 4a6 6 0 1 0 6 6 6 6 0 0 0-6-6zm0 10a4 4 0 1 1 4-4 4 4 0 0 1-4 4zm-1 4.27V30l-4-2-4 2V18.27a7.94 7.94 0 0 0 8 0zM4 6h10v2H4zm0 6h8v2H4zm0 6h6v2H4z"/>
-        </svg>
-        <span style="font-family:var(--font-mono);font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;line-height:1.3;text-align:center">Badges IBM</span>
-      </a>
-
 
 
       <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -258,9 +216,33 @@
     </aside>
   </main>
   <footer id="footer">
-    <div><strong>1</strong>Hub &nbsp;·&nbsp; <strong id="stat-nodes"></strong>Domaines</div>
-    <span class="footer-hint">IBM Observabilité &amp; Monitoring</span>
-    <span style="font-family:var(--font-mono);font-size:11px;color:#8d8d8d;letter-spacing:0.04em;">Créé avec <strong style="color:#c6c6c6;font-weight:600;">IBM Bob</strong> par Arrow ECS France</span>
+    <div id="footer-info">
+      <div><strong>1</strong>Hub &nbsp;·&nbsp; <strong id="stat-nodes"></strong>Domaines</div>
+      <span class="footer-hint">IBM Observabilité &amp; Monitoring</span>
+      <span style="font-family:var(--font-mono);font-size:11px;color:#8d8d8d;letter-spacing:0.04em;">Créé avec <strong style="color:#c6c6c6;font-weight:600;">IBM Bob</strong> par Arrow ECS France</span>
+    </div>
+    <div id="footer-btns">
+      <a class="footer-btn" href="https://arrow-ojhj.github.io/synergies-map/?lang=fr" target="_blank" rel="noopener">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 32 32" fill="currentColor"><path d="M19.41 15.59L13.83 10l1.41-1.41L21 10.17l-5.76 5.76zm-6.82 0L18 21.17 16.59 22.59 11 17l5.76-5.76zM16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2zm0 26a12 12 0 1 1 12-12 12 12 0 0 1-12 12z"/></svg>
+        Synergies Portfolio IBM
+      </a>
+      <a class="footer-btn" href="https://pvillemagne.github.io/Strategie_IA_Arrow_IBM/" target="_blank" rel="noopener" style="border-color:#6929c4;color:#be95ff;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 32 32" fill="currentColor"><path d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2zm0 4a2 2 0 1 1-2 2 2 2 0 0 1 2-2zm4 17h-8v-2h3v-7h-2v-2h5v9h2z"/></svg>
+        IBM IA Synergie
+      </a>
+      <a class="footer-btn" href="mailto:ibmsoftware.ecs.fr@arrow.com?subject=Contact%20%E2%80%94%20IBM%20Observabilit%C3%A9%20%26%20Monitoring&body=Bonjour%20%C3%A9quipe%20IBM%20Arrow%20ECS%20France%2C%0A%0AJe%20souhaite%20en%20savoir%20plus%20sur%20les%20solutions%20IBM%20Observabilit%C3%A9%20%26%20Monitoring.%0A%0ACordialement%2C" style="color:#78a9ff;border-color:#0f62fe;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 32 32" fill="currentColor"><path d="M28 6H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-2.2 2L16 14.8 6.2 8zM4 24V9.9l11.4 7.6a1 1 0 0 0 1.2 0L28 9.9V24z"/></svg>
+        Contact Arrow ECS France
+      </a>
+      <a class="footer-btn" href="https://ibm.seismic.com/apps/doccenter/861ea1fd-99e0-44d7-9135-85412e5c28d1/doc/%252Fdd3359e5f7-a856-a91b-7688-41024b2ac637%252FdfNTY4NmVhOWItY2RkNS04ZWY3LTZkNzItZTQwZjczMWUyMjk1%252CPT0%253D%252CQ3Jvc3MgQnJhbmQ%253D%252FdfNDRmODBlMzMtY2ViMC0zMDI1LTVhNDEtNzg2OTg4MWVmZDBl%252COthers%252FdfOTRiYmU4NTQtNWY4NC03Y2QyLWZjYWUtOGIxYmFmZjkyZThk%252CPT0%253D%252CUm91bmR1cCBvciBzdW1tYXJ5%252Flfe4447073-dca8-4869-9361-8f3c27412fbf/grid/" target="_blank" rel="noopener" style="color:#a56eff;border-color:#6929c4;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 32 32" fill="currentColor"><path d="M28 4H10a2 2 0 0 0-2 2v4H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-4h4a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM4 28V12h18v16zm24-6h-4V10a2 2 0 0 0-2-2H10V6h18z"/></svg>
+        Partner Technical Enablement Guides
+      </a>
+      <a class="footer-btn" href="https://partnerportal.ibm.com/v2/fr/learning-progress" target="_blank" rel="noopener" style="color:#42be65;border-color:#42be65;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 32 32" fill="currentColor"><path d="M22 4a6 6 0 1 0 6 6 6 6 0 0 0-6-6zm0 10a4 4 0 1 1 4-4 4 4 0 0 1-4 4zm-1 4.27V30l-4-2-4 2V18.27a7.94 7.94 0 0 0 8 0zM4 6h10v2H4zm0 6h8v2H4zm0 6h6v2H4z"/></svg>
+        Badges IBM
+      </a>
+    </div>
   </footer>
 </div>
 <script>
